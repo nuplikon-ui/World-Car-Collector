@@ -88,7 +88,14 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Android API")
     override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
+        if (!::webView.isInitialized) {
+            super.onBackPressed()
+            return
+        }
+        webView.evaluateJavascript("window.handleAndroidBack ? window.handleAndroidBack() : 'exit'") { result ->
+            if (result == "\"handled\"") return@evaluateJavascript
+            if (webView.canGoBack()) webView.goBack() else finish()
+        }
     }
 
     override fun onDestroy() {
